@@ -1,0 +1,27 @@
+{{- if .Values.rbac.enabled }}
+{{- range .Values.rbac.roles }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Values.namespace }}
+rules:
+  {{- toYaml .rules | nindent 2 }}
+{{- end }}
+
+{{- range .Values.rbac.bindings }}
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: {{ .name }}
+  namespace: {{ $.Values.namespace }}
+subjects:
+  {{- toYaml .subjects | nindent 2 }}
+roleRef:
+  kind: Role
+  name: {{ .roleName }}
+  apiGroup: rbac.authorization.k8s.io
+{{- end }}
+{{- end }}

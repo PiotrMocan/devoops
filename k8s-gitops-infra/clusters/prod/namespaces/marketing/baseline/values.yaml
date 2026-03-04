@@ -1,0 +1,23 @@
+namespace: marketing
+labels:
+  environment: prod
+  team: marketing
+
+resourceQuota:
+  enabled: true
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+
+# Usually website content requires external access
+networkPolicy:
+  enabled: true
+  defaultDenyIngress: true
+  allowNamespaceTraffic: true
+  allowIngressFromNamespaces:
+    - ingress-nginx
+
+externalSecrets:
+  enabled: false

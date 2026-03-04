@@ -1,0 +1,42 @@
+replicaCount: 2
+
+image:
+  repository: corp/payments-worker
+  tag: "1.2.4"
+  
+service:
+  type: ClusterIP
+  # Worker likely has metrics port
+  port: 9090
+  targetPort: 9090
+
+ingress:
+  enabled: false
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi
+
+env:
+  NODE_ENV: "production"
+  WORKER_CONCURRENCY: "10"
+  RABBITMQ_HOST: "rabbitmq.infrastructure.svc"
+
+externalSecrets:
+  enabled: true
+  secretStoreRef:
+    name: vault-backend
+    kind: SecretStore
+  data:
+    - secretKey: DB_PASSWORD
+      remoteRef:
+        key: db-credentials
+        property: password
+    - secretKey: RABBITMQ_PASSWORD
+      remoteRef:
+        key: rabbitmq-credentials
+        property: password

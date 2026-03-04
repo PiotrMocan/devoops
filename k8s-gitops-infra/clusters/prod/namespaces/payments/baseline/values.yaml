@@ -1,0 +1,29 @@
+namespace: payments
+labels:
+  environment: prod
+  team: payments
+
+resourceQuota:
+  enabled: true
+  hard:
+    requests.cpu: "10"
+    requests.memory: 20Gi
+    limits.cpu: "20"
+    limits.memory: 40Gi
+
+networkPolicy:
+  enabled: true
+  defaultDenyIngress: true
+  allowNamespaceTraffic: true
+  allowIngressFromNamespaces:
+    - ingress-nginx
+
+externalSecrets:
+  enabled: true
+  secretStore:
+    name: "vault-backend"
+    server: "https://vault.internal.corp"
+    path: "secret/data/payments"
+    authSecret:
+      name: "vault-token"
+      key: "token"

@@ -1,0 +1,43 @@
+replicaCount: 2
+
+image:
+  repository: corp/marketing-website
+  tag: "2.1.0"
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 3000
+
+ingress:
+  enabled: true
+  className: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+  hosts:
+    - host: www.ourcorp.com
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: website-tls
+      hosts:
+        - www.ourcorp.com
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 256Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 80
+
+env:
+  NODE_ENV: "production"
+  CACHE_TTL_SECONDS: "3600"

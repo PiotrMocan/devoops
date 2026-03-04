@@ -1,0 +1,82 @@
+# Default values for namespace-baseline.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+# The name of the namespace to create and configure
+namespace: "default-namespace"
+
+# Annotations or labels to add to the namespace
+annotations: {}
+labels: {}
+
+# ResourceQuota configuration
+# Used to bind the entire namespace to a maximum set of compute resources
+resourceQuota:
+  enabled: true
+  hard:
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    pods: "20"
+    services: "10"
+
+# LimitRange configuration
+# Used to enforce default resource requests and limits on Pods created in this namespace
+limitRange:
+  enabled: true
+  limits:
+    - default:
+        cpu: 500m
+        memory: 512Mi
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+      type: Container
+
+# NetworkPolicy configuration
+# Enforces default deny-all-ingress, or allows ingress only from within the namespace
+networkPolicy:
+  enabled: true
+  defaultDenyIngress: true
+  allowNamespaceTraffic: true
+  # Optionally allow ingress from specific namespaces (e.g. ingress-nginx controllers)
+  allowIngressFromNamespaces:
+    - ingress-nginx
+
+# ServiceAccount and RBAC configurations
+serviceAccount:
+  # Specifies whether a dedicated namespace service account should be created
+  create: true
+  name: "default"
+  annotations: {}
+
+rbac:
+  # Role and RoleBinding to grant specific permissions to groups within this namespace
+  enabled: true
+  roles:
+    - name: namespace-admin
+      rules:
+        - apiGroups: ["*"]
+          resources: ["*"]
+          verbs: ["*"]
+  bindings:
+    - name: namespace-admin-binding
+      roleName: namespace-admin
+      subjects:
+        - kind: Group
+          name: "oidc-group-admins"
+          apiGroup: rbac.authorization.k8s.io
+
+# External Secrets Operator integration
+# Used to configure connection to Vault/AWS SM per namespace
+externalSecrets:
+  enabled: false
+  secretStore:
+    name: "vault-backend"
+    kind: "SecretStore"
+    server: "https://vault.example.com"
+    path: "secret/data/kubernetes/{{ .Values.namespace }}"
+    authSecret:
+      name: "vault-token"
+      key: "token"

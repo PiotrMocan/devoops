@@ -1,0 +1,35 @@
+# This ApplicationSet automatically deploys a 'baseline' configuration for every namespace folder discovered
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: namespace-baselines
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/your-org/k8s-gitops-infra.git
+        revision: HEAD
+        directories:
+          - clusters/prod/namespaces/*
+  template:
+    metadata:
+      name: 'baseline-{{.path.basename}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/your-org/k8s-gitops-infra.git
+        targetRevision: HEAD
+        path: charts/namespace-baseline
+        helm:
+          valueFiles:
+            - ../../{{.path.path}}/baseline/values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{.path.basename}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

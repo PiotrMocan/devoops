@@ -1,0 +1,35 @@
+# This ApplicationSet automatically deploys applications discovered inside namespaces 
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: applications
+  namespace: argocd
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/your-org/k8s-gitops-infra.git
+        revision: HEAD
+        directories:
+          - clusters/prod/namespaces/*/apps/*
+  template:
+    metadata:
+      # e.g. payments-api
+      name: '{{index .path.segments 3}}-{{.path.basename}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/your-org/k8s-gitops-infra.git
+        targetRevision: HEAD
+        path: charts/app-template
+        helm:
+          valueFiles:
+            - ../../{{.path.path}}/values.yaml
+      destination:
+        server: https://kubernetes.default.svc
+        # Target the namespace segment
+        namespace: '{{index .path.segments 3}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
